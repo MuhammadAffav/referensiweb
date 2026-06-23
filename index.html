@@ -1,0 +1,3049 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Title</title>
+    </head>
+    <style>
+/* ═══════════════════════════════════════════════════════════════
+   NEXUS 2026 — STYLES.CSS
+   Token system → Base → Layout → Components → Sections
+═══════════════════════════════════════════════════════════════ */
+
+/* ── TOKENS ─────────────────────────────────────────────────── */
+:root {
+  --bg:        #080C1A;   /* Deep navy */
+  --bg2:       #0F1629;   /* Surface */
+  --bg3:       #1A2140;   /* Card */
+  --border:    rgba(255,255,255,0.07);
+  --border2:   rgba(255,255,255,0.14);
+  --violet:    #7C3AED;
+  --violet-l:  #9B5CF5;
+  --violet-bg: rgba(124,58,237,0.12);
+  --amber:     #F59E0B;
+  --amber-l:   #FCD34D;
+  --amber-bg:  rgba(245,158,11,0.12);
+  --white:     #F8FAFC;
+  --white2:    #CBD5E1;
+  --muted:     #64748B;
+  --green:     #10B981;
+  --red:       #EF4444;
+  --blue:      #3B82F6;
+  --pink:      #EC4899;
+  --nav-h:     68px;
+  --radius:    14px;
+  --radius-lg: 22px;
+  --radius-xl: 32px;
+  --glow-v:    0 0 40px rgba(124,58,237,0.35);
+  --glow-a:    0 0 40px rgba(245,158,11,0.3);
+  --trans:     all 0.3s cubic-bezier(.4,0,.2,1);
+}
+
+/* ── RESET ───────────────────────────────────────────────────── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--white);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; }
+input, textarea, select {
+  font-family: inherit;
+  font-size: 15px;
+}
+img { display: block; max-width: 100%; }
+
+/* ── CANVAS ──────────────────────────────────────────────────── */
+#star-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ── CURSOR GLOW ─────────────────────────────────────────────── */
+#cursor-glow {
+  position: fixed;
+  width: 400px;
+  height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(124,58,237,0.12) 0%, transparent 70%);
+  transform: translate(-50%,-50%);
+  pointer-events: none;
+  z-index: 1;
+  transition: none;
+}
+
+/* ── LAYOUT ──────────────────────────────────────────────────── */
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px;
+  position: relative;
+  z-index: 2;
+}
+.section {
+  padding: 100px 0;
+  position: relative;
+  z-index: 2;
+}
+
+/* ── TYPOGRAPHY ──────────────────────────────────────────────── */
+.eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin-bottom: 14px;
+}
+.section-title {
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.8px;
+  color: var(--white);
+  margin-bottom: 16px;
+}
+.section-sub {
+  font-size: 16px;
+  color: var(--white2);
+  max-width: 560px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+.section-header {
+  text-align: center;
+  margin-bottom: 60px;
+}
+
+/* ── BUTTONS ─────────────────────────────────────────────────── */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--violet);
+  color: white;
+  padding: 13px 26px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  border: none;
+  transition: var(--trans);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: white;
+  opacity: 0;
+  transition: opacity .2s;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: var(--glow-v); }
+.btn-primary:hover::after { opacity: 0.08; }
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: var(--white2);
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  border: 1px solid var(--border2);
+  transition: var(--trans);
+  cursor: pointer;
+}
+.btn-ghost:hover { background: var(--bg3); color: var(--white); }
+
+.w-full { width: 100%; justify-content: center; }
+
+/* ── NAVBAR ──────────────────────────────────────────────────── */
+.navbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: var(--nav-h);
+  z-index: 100;
+  transition: var(--trans);
+}
+.navbar.scrolled {
+  background: rgba(8,12,26,0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.navbar.hide { transform: translateY(-100%); }
+.navbar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.nav-logo {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -1px;
+  flex-shrink: 0;
+}
+.logo-nx { color: var(--violet-l); }
+.logo-2026 { color: var(--amber); }
+
+.nav-links {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+}
+.nav-links a {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--white2);
+  padding: 6px 14px;
+  border-radius: 8px;
+  transition: var(--trans);
+}
+.nav-links a:hover { color: var(--white); background: var(--bg3); }
+.nav-links a.active { color: var(--amber); }
+
+.btn-nav-cta {
+  margin-left: auto;
+  background: var(--violet);
+  color: white;
+  padding: 9px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: var(--trans);
+  white-space: nowrap;
+}
+.btn-nav-cta:hover { background: var(--violet-l); box-shadow: var(--glow-v); }
+
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  background: none;
+  border: none;
+  padding: 8px;
+  margin-left: auto;
+}
+.hamburger span {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: var(--white);
+  border-radius: 2px;
+  transition: var(--trans);
+}
+
+/* ── HERO ────────────────────────────────────────────────────── */
+.hero-section {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 120px 24px 80px;
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(245,158,11,0.1);
+  border: 1px solid rgba(245,158,11,0.25);
+  color: var(--amber);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 8px 18px;
+  border-radius: 100px;
+  margin-bottom: 32px;
+  animation: fadeDown .8s ease both;
+}
+.badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: pulse-dot 2s ease infinite;
+}
+@keyframes pulse-dot {
+  0%,100% { opacity:1; transform:scale(1); }
+  50% { opacity:0.6; transform:scale(1.4); }
+}
+
+.hero-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 0.9;
+  margin-bottom: 24px;
+  animation: fadeDown .8s .1s ease both;
+}
+.hero-line1 {
+  font-size: clamp(80px, 15vw, 170px);
+  font-weight: 900;
+  letter-spacing: -6px;
+  background: linear-gradient(135deg, var(--violet-l) 0%, var(--amber) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: none;
+}
+.hero-line2 {
+  font-size: clamp(48px, 8vw, 90px);
+  font-weight: 300;
+  letter-spacing: 12px;
+  color: var(--white2);
+  text-transform: uppercase;
+}
+
+.hero-subtitle {
+  font-size: clamp(16px,2.5vw,22px);
+  color: var(--white2);
+  font-weight: 400;
+  letter-spacing: 0.3px;
+  margin-bottom: 24px;
+  animation: fadeDown .8s .2s ease both;
+}
+
+.hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 40px;
+  flex-wrap: wrap;
+  justify-content: center;
+  animation: fadeDown .8s .25s ease both;
+}
+.hero-meta-item { display: flex; align-items: center; gap: 7px; }
+.hero-meta-item i { color: var(--violet-l); }
+.hero-meta-sep { color: var(--border2); font-size: 20px; }
+
+.hero-cta-group {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 72px;
+  animation: fadeDown .8s .3s ease both;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+  animation: fadeDown .8s .4s ease both;
+}
+.stat-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 32px;
+  text-align: center;
+  backdrop-filter: blur(8px);
+}
+.stat-num {
+  font-size: 28px;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--violet-l), var(--amber));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.stat-label {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.float-1 { animation: float1 6s ease-in-out infinite; }
+.float-2 { animation: float2 6s ease-in-out infinite .8s; }
+.float-3 { animation: float3 6s ease-in-out infinite 1.6s; }
+@keyframes float1 { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+@keyframes float2 { 0%,100%{transform:translateY(-4px)} 50%{transform:translateY(6px)} }
+@keyframes float3 { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+
+.scroll-hint {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  animation: fadeIn 1s 1s both;
+}
+.scroll-arrow {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, var(--muted), transparent);
+  animation: scrollPulse 1.5s ease-in-out infinite;
+}
+@keyframes scrollPulse { 0%,100%{opacity:0.4;transform:scaleY(1)} 50%{opacity:1;transform:scaleY(1.15)} }
+
+/* ── ABOUT SECTION ────────────────────────────────────────────── */
+.about-section { background: var(--bg2); }
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+}
+.about-desc {
+  font-size: 16px;
+  color: var(--white2);
+  line-height: 1.8;
+  margin-bottom: 36px;
+}
+.about-highlights {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.highlight-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.highlight-item i {
+  font-size: 22px;
+  color: var(--violet-l);
+  width: 36px;
+  text-align: center;
+}
+.highlight-item div { display: flex; flex-direction: column; }
+.highlight-item strong { font-size: 20px; font-weight: 700; color: var(--white); }
+.highlight-item span { font-size: 13px; color: var(--muted); }
+
+.visual-box {
+  aspect-ratio: 1;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, var(--bg3), #1e2a55);
+  border: 1px solid var(--border);
+  padding: 32px;
+  position: relative;
+  overflow: hidden;
+}
+.visual-box::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(from 0deg at 50% 50%, var(--violet-bg), transparent, var(--amber-bg), transparent, var(--violet-bg));
+  animation: rotateglow 8s linear infinite;
+  opacity: 0.4;
+}
+@keyframes rotateglow { to { transform: rotate(360deg); } }
+.vb-inner { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+.vb-tag { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--amber); font-weight: 700; }
+.vb-title { font-size: 36px; font-weight: 800; line-height: 1.1; letter-spacing: -1px; }
+.vb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.vb-cell {
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.vb-cell.violet { background: var(--violet-bg); color: var(--violet-l); border: 1px solid rgba(124,58,237,.2); }
+.vb-cell.amber  { background: var(--amber-bg); color: var(--amber-l); border: 1px solid rgba(245,158,11,.2); }
+.vb-cell.blue   { background: rgba(59,130,246,.1); color: #93C5FD; border: 1px solid rgba(59,130,246,.2); }
+.vb-cell.pink   { background: rgba(236,72,153,.1); color: #F9A8D4; border: 1px solid rgba(236,72,153,.2); }
+
+/* ── LOMBA SECTION ────────────────────────────────────────────── */
+.lomba-section { background: var(--bg); }
+.filter-tabs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 40px;
+}
+.filter-btn {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--white2);
+  padding: 8px 20px;
+  border-radius: 100px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: var(--trans);
+  cursor: pointer;
+}
+.filter-btn:hover { border-color: var(--border2); color: var(--white); }
+.filter-btn.active {
+  background: var(--violet);
+  border-color: var(--violet);
+  color: white;
+}
+
+/* Pinterest masonry */
+.lomba-grid {
+  columns: 3 300px;
+  column-gap: 20px;
+}
+.lomba-card {
+  break-inside: avoid;
+  margin-bottom: 20px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: var(--trans);
+  display: inline-block;
+  width: 100%;
+  animation: fadeUp .5s ease both;
+}
+.lomba-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border2);
+  box-shadow: 0 20px 48px rgba(0,0,0,0.4);
+}
+.lomba-card.hidden { display: none; }
+.lc-img {
+  width: 100%;
+  aspect-ratio: 16/9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  color: rgba(255,255,255,0.8);
+  position: relative;
+  overflow: hidden;
+}
+.lomba-card.tall .lc-img { aspect-ratio: 4/3; }
+.lc-img::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.3) 100%);
+}
+.lc-body { padding: 22px; }
+.lc-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 100px;
+  margin-bottom: 10px;
+}
+.lc-badge.tech { background: var(--violet-bg); color: var(--violet-l); }
+.lc-badge.creative { background: rgba(236,72,153,.12); color: #F9A8D4; }
+.lc-badge.science { background: rgba(16,185,129,.12); color: #6EE7B7; }
+.lc-title { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 8px; }
+.lc-desc { font-size: 14px; color: var(--white2); line-height: 1.6; margin-bottom: 14px; }
+.lc-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+.lc-meta span { display: flex; align-items: center; gap: 6px; }
+.lc-meta i { color: var(--violet-l); }
+.lc-prize {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--amber);
+  margin-bottom: 18px;
+}
+.lc-actions { display: flex; gap: 10px; }
+.btn-lc-primary {
+  flex: 1;
+  background: var(--violet);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  transition: var(--trans);
+}
+.btn-lc-primary:hover { background: var(--violet-l); }
+.btn-lc-ghost {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  color: var(--white2);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: var(--trans);
+  white-space: nowrap;
+}
+.btn-lc-ghost:hover { background: var(--bg2); }
+
+/* ── MERCH SECTION ────────────────────────────────────────────── */
+.merch-section { background: var(--bg2); overflow: hidden; }
+.merch-track-wrap {
+  position: relative;
+  margin-top: 20px;
+}
+.merch-track {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding: 20px 40px 30px;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  cursor: grab;
+}
+.merch-track::-webkit-scrollbar { display: none; }
+.merch-track.dragging { cursor: grabbing; }
+
+.merch-card {
+  flex: 0 0 300px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  scroll-snap-align: start;
+  transition: var(--trans);
+}
+.merch-card:hover { transform: translateY(-4px); border-color: var(--border2); }
+
+.merch-img {
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255,255,255,0.7);
+  position: relative;
+}
+.merch-badge-new {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--amber);
+  color: #1a0a00;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  padding: 4px 10px;
+  border-radius: 100px;
+}
+.merch-info { padding: 22px; }
+.merch-cat { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--violet-l); display: block; margin-bottom: 8px; }
+.merch-info h4 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.merch-info p { font-size: 13px; color: var(--white2); margin-bottom: 14px; line-height: 1.5; }
+.merch-price { font-size: 20px; font-weight: 700; color: var(--amber); margin-bottom: 4px; }
+.merch-price-old { font-size: 14px; color: var(--muted); text-decoration: line-through; margin-bottom: 4px; }
+.merch-price-sale { color: var(--green); }
+.btn-merch {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--white);
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: var(--trans);
+  margin-top: 12px;
+}
+.btn-merch:hover { background: var(--violet); border-color: var(--violet); }
+
+.merch-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  color: var(--white);
+  font-size: 15px;
+  display: flex; align-items: center; justify-content: center;
+  transition: var(--trans);
+  cursor: pointer;
+}
+.merch-nav:hover { background: var(--violet); border-color: var(--violet); }
+.merch-nav.prev { left: 8px; }
+.merch-nav.next { right: 8px; }
+.merch-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.merch-dot {
+  width: 6px; height: 6px;
+  border-radius: 3px;
+  background: var(--border2);
+  cursor: pointer;
+  transition: var(--trans);
+}
+.merch-dot.active { background: var(--violet); width: 20px; }
+
+/* ── COUNTDOWN SECTION ─────────────────────────────────────────── */
+.countdown-section { background: var(--bg); }
+.countdown-section::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(124,58,237,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.countdown-grid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 48px;
+}
+.cd-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.cd-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(48px,8vw,88px);
+  font-weight: 700;
+  min-width: 120px;
+  text-align: center;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 8px;
+  color: var(--white);
+  transition: all .2s;
+  position: relative;
+  overflow: hidden;
+}
+.cd-num::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0; right: 0;
+  height: 1px;
+  background: var(--border2);
+}
+.cd-label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.cd-sep {
+  font-size: clamp(40px,6vw,72px);
+  font-weight: 300;
+  color: var(--muted);
+  margin-bottom: 30px;
+  line-height: 1;
+}
+
+.cd-progress-wrap {
+  max-width: 680px;
+  margin: 0 auto;
+}
+.cd-progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.cd-progress-bar {
+  height: 6px;
+  background: var(--bg3);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.cd-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--violet), var(--amber));
+  border-radius: 3px;
+  transition: width 1s ease;
+}
+
+/* ── TIMELINE SECTION ──────────────────────────────────────────── */
+.timeline-section { background: var(--bg2); }
+.timeline-wrap {
+  position: relative;
+  max-width: 860px;
+  margin: 0 auto;
+}
+.timeline-wrap::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, var(--border2) 10%, var(--border2) 90%, transparent);
+  transform: translateX(-50%);
+}
+
+.tl-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 40px;
+  margin-bottom: 48px;
+  position: relative;
+}
+.tl-left { flex-direction: row-reverse; }
+.tl-left .tl-card { text-align: right; }
+
+.tl-dot {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--border2);
+  border: 2px solid var(--bg2);
+  top: 18px;
+  z-index: 3;
+  flex-shrink: 0;
+}
+.tl-dot-main {
+  width: 20px; height: 20px;
+  background: linear-gradient(135deg, var(--violet), var(--amber));
+  box-shadow: 0 0 16px rgba(124,58,237,0.6);
+  top: 15px;
+}
+
+.tl-card {
+  flex: 1;
+  max-width: calc(50% - 40px);
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  transition: var(--trans);
+}
+.tl-card:hover { border-color: var(--border2); }
+.tl-card-active {
+  border-color: rgba(245,158,11,0.3);
+  background: rgba(245,158,11,0.05);
+}
+.tl-card-star {
+  border-color: rgba(124,58,237,0.3);
+  background: rgba(124,58,237,0.05);
+}
+.tl-badge-live {
+  display: inline-block;
+  background: rgba(16,185,129,0.15);
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  padding: 4px 10px;
+  border-radius: 100px;
+  margin-bottom: 8px;
+  border: 1px solid rgba(16,185,129,0.25);
+}
+.tl-date {
+  font-size: 12px;
+  color: var(--amber);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.tl-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+.tl-card p { font-size: 14px; color: var(--white2); line-height: 1.65; }
+
+/* ── PRIZE SECTION ─────────────────────────────────────────────── */
+.prize-section { background: var(--bg); }
+.prize-podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 60px;
+  padding: 0 20px;
+}
+.podium-item {
+  flex: 1;
+  max-width: 280px;
+  text-align: center;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px 20px 0;
+  overflow: hidden;
+  transition: var(--trans);
+  position: relative;
+}
+.podium-item:hover { transform: translateY(-4px); }
+.podium-crown {
+  font-size: 28px;
+  margin-bottom: 4px;
+  animation: floatCrown 3s ease-in-out infinite;
+}
+@keyframes floatCrown { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+.podium-medal { font-size: 36px; margin-bottom: 8px; }
+.podium-rank { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.podium-prize { font-size: 24px; font-weight: 800; color: var(--amber); margin-bottom: 8px; }
+.podium-sub { font-size: 12px; color: var(--white2); line-height: 1.5; margin-bottom: 24px; }
+.podium-bar { height: 6px; border-radius: 0 0 0 0; }
+.p1-bar { background: linear-gradient(90deg, var(--violet), var(--amber)); height: 10px; }
+.p2-bar { background: linear-gradient(90deg, #94A3B8, #CBD5E1); }
+.p3-bar { background: linear-gradient(90deg, #92400E, #B45309); }
+.p1 { border-color: rgba(124,58,237,0.3); background: rgba(124,58,237,0.06); }
+
+.prize-extras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.pe-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  text-align: center;
+  transition: var(--trans);
+}
+.pe-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+.pe-icon { font-size: 32px; margin-bottom: 12px; }
+.pe-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.pe-card p { font-size: 13px; color: var(--white2); line-height: 1.5; }
+
+.prize-note {
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  font-style: italic;
+  padding: 16px;
+  border: 1px dashed var(--border2);
+  border-radius: 10px;
+}
+
+/* ── SPONSOR SECTION ────────────────────────────────────────────── */
+.sponsor-section { background: var(--bg2); }
+.sponsor-tier { margin-bottom: 48px; }
+.sponsor-tier-label {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+.sponsor-logos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+.sponsor-logo-box {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--trans);
+  cursor: pointer;
+}
+.sponsor-logos.platinum .sponsor-logo-box {
+  width: 240px;
+  height: 100px;
+}
+.sponsor-logos.gold .sponsor-logo-box {
+  width: 160px;
+  height: 70px;
+}
+.sponsor-logos.media .sponsor-logo-box {
+  width: 120px;
+  height: 55px;
+}
+.sponsor-logo-box.sm {}
+.sponsor-logo-box.xs {}
+.sponsor-logo-box:hover { border-color: var(--border2); transform: translateY(-2px); }
+.spl-text {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--white2);
+  text-align: center;
+  line-height: 1.4;
+}
+.sponsor-logos.platinum .spl-text { font-size: 18px; }
+.sponsor-logos.media .spl-text { font-size: 12px; }
+
+.sponsor-cta { text-align: center; margin-top: 16px; }
+.sponsor-cta p { font-size: 16px; color: var(--white2); margin-bottom: 20px; }
+
+/* ── LOKASI SECTION ─────────────────────────────────────────────── */
+.lokasi-section { background: var(--bg); }
+.lokasi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+}
+.lokasi-name { font-size: 26px; font-weight: 700; margin-bottom: 14px; }
+.lokasi-addr {
+  font-size: 15px;
+  color: var(--white2);
+  line-height: 1.7;
+  margin-bottom: 24px;
+  display: flex;
+  gap: 10px;
+}
+.lokasi-addr i { color: var(--violet-l); margin-top: 3px; flex-shrink: 0; }
+.lokasi-facts { display: flex; flex-direction: column; gap: 12px; }
+.lf-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--white2);
+}
+.lf-item i { color: var(--violet-l); width: 18px; text-align: center; }
+
+.lokasi-map-placeholder {
+  aspect-ratio: 1;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+.map-mock {
+  text-align: center;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.map-mock i { color: var(--violet-l); }
+.map-mock p { font-size: 16px; font-weight: 600; color: var(--white2); }
+.map-mock span { font-size: 13px; }
+
+/* ── FAQ SECTION ────────────────────────────────────────────────── */
+.faq-section { background: var(--bg2); }
+.faq-list { max-width: 720px; margin: 0 auto; }
+.faq-item {
+  border-bottom: 1px solid var(--border);
+  padding: 4px 0;
+}
+.faq-q {
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--white);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+  padding: 20px 4px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  transition: color .2s;
+}
+.faq-q:hover { color: var(--violet-l); }
+.faq-icon { font-size: 14px; color: var(--muted); transition: transform .3s; flex-shrink: 0; }
+.faq-q.open .faq-icon { transform: rotate(45deg); color: var(--violet-l); }
+.faq-a {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .4s cubic-bezier(.4,0,.2,1), padding .3s;
+}
+.faq-a.open { max-height: 400px; padding-bottom: 20px; }
+.faq-a p { font-size: 15px; color: var(--white2); line-height: 1.75; padding: 0 4px; }
+
+/* ── KONTAK SECTION ─────────────────────────────────────────────── */
+.kontak-section { background: var(--bg); }
+.kontak-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+}
+.ki-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+}
+.ki-item:last-child { border-bottom: none; }
+.ki-icon {
+  width: 42px; height: 42px;
+  border-radius: 10px;
+  background: var(--violet-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--violet-l);
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.ki-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.ki-item a { font-size: 15px; font-weight: 500; color: var(--white); transition: color .2s; }
+.ki-item a:hover { color: var(--violet-l); }
+
+.kontak-form {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 36px;
+}
+.form-title { font-size: 20px; font-weight: 700; margin-bottom: 24px; }
+.form-group { margin-bottom: 18px; }
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--white2);
+  margin-bottom: 8px;
+}
+.form-input {
+  width: 100%;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  color: var(--white);
+  font-size: 15px;
+  outline: none;
+  transition: border-color .2s;
+  resize: vertical;
+}
+.form-input::placeholder { color: var(--muted); }
+.form-input:focus { border-color: var(--violet); }
+select.form-input option { background: var(--bg2); }
+
+/* ── MODAL ─────────────────────────────────────────────────────── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(6px);
+  z-index: 500;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.modal-overlay.open { display: flex; animation: fadeIn .2s ease; }
+.modal-box {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-xl);
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+}
+.modal-close {
+  position: absolute;
+  top: 16px; right: 16px;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--white2);
+  font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: var(--trans);
+}
+.modal-close:hover { background: var(--red); color: white; }
+.modal-header {
+  padding: 32px 32px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-header h3 { font-size: 22px; font-weight: 700; }
+.modal-body { padding: 28px 32px 32px; }
+
+/* ── TOAST ─────────────────────────────────────────────────────── */
+.toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--bg3);
+  border: 1px solid var(--green);
+  color: var(--white);
+  padding: 14px 24px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 999;
+  transition: transform .4s cubic-bezier(.4,0,.2,1);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  white-space: nowrap;
+}
+.toast i { color: var(--green); font-size: 18px; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ── FOOTER ────────────────────────────────────────────────────── */
+.footer {
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  padding: 72px 0 0;
+  position: relative;
+  z-index: 2;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 40px;
+  margin-bottom: 48px;
+}
+.footer-brand p { font-size: 14px; color: var(--muted); line-height: 1.7; margin-bottom: 20px; }
+.footer-socials { display: flex; gap: 12px; }
+.footer-socials a {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+  color: var(--white2);
+  transition: var(--trans);
+}
+.footer-socials a:hover { background: var(--violet); border-color: var(--violet); color: white; }
+.footer-col-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--white);
+  margin-bottom: 20px;
+}
+.footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.footer-col ul li a { font-size: 14px; color: var(--muted); transition: color .2s; }
+.footer-col ul li a:hover { color: var(--white); }
+.footer-bottom {
+  border-top: 1px solid var(--border);
+  padding: 24px 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ── BACK TO TOP ────────────────────────────────────────────────── */
+.back-top {
+  position: fixed;
+  bottom: 32px;
+  right: 28px;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--violet);
+  border: none;
+  color: white;
+  font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  z-index: 200;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: var(--trans);
+  box-shadow: var(--glow-v);
+}
+.back-top.show { opacity: 1; transform: translateY(0); }
+.back-top:hover { transform: translateY(-3px); }
+
+/* ── REVEAL ANIMATION ───────────────────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity .65s cubic-bezier(.22,1,.36,1), transform .65s cubic-bezier(.22,1,.36,1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── KEYFRAMES ──────────────────────────────────────────────────── */
+@keyframes fadeDown {
+  from { opacity:0; transform:translateY(-16px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(20px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity:0; }
+  to   { opacity:1; }
+}
+
+/* ── RESPONSIVE ─────────────────────────────────────────────────── */
+@media (max-width: 960px) {
+  .about-grid { grid-template-columns: 1fr; }
+  .about-visual { order: -1; max-width: 400px; margin: 0 auto; width: 100%; }
+  .lokasi-grid { grid-template-columns: 1fr; }
+  .kontak-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .timeline-wrap::before { left: 24px; }
+  .tl-item { flex-direction: row !important; gap: 24px; }
+  .tl-left .tl-card { text-align: left; }
+  .tl-dot { left: 24px; }
+  .tl-card { max-width: none; margin-left: 48px; }
+  .prize-podium { flex-direction: column; align-items: center; }
+  .podium-item { max-width: 320px; width: 100%; }
+  .podium-item.p1 { order: -1; }
+}
+
+@media (max-width: 640px) {
+  .nav-links { display: none; }
+  .btn-nav-cta { display: none; }
+  .hamburger { display: flex; }
+  .nav-links.open {
+    display: flex;
+    position: fixed;
+    top: var(--nav-h);
+    left: 0; right: 0;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    flex-direction: column;
+    padding: 16px 24px 24px;
+    gap: 4px;
+    z-index: 90;
+  }
+  .nav-links.open a { padding: 12px 16px; }
+  .section { padding: 64px 0; }
+  .hero-cta-group { flex-direction: column; align-items: center; }
+  .cd-num { min-width: 72px; font-size: 36px; padding: 14px 4px; }
+  .cd-sep { font-size: 28px; }
+  .lomba-grid { columns: 1; }
+  .footer-grid { grid-template-columns: 1fr; }
+  .highlight-item strong { font-size: 16px; }
+  .about-highlights { grid-template-columns: 1fr; }
+  .kontak-form { padding: 24px; }
+  .modal-box { margin: 16px; }
+  .modal-header, .modal-body { padding-left: 24px; padding-right: 24px; }
+  .merch-track { padding: 20px 20px 30px; }
+  .sponsor-logos.platinum .sponsor-logo-box { width: 160px; height: 70px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+    </style>
+    <body>
+      <!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="NEXUS 2026 — Festival Teknologi & Inovasi Nasional. Kompetisi, pameran, dan perayaan generasi penerus bangsa." />
+  <title>NEXUS 2026 — Festival Teknologi & Inovasi Nasional</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       CURSOR GLOW (interactive particle)
+  ═══════════════════════════════════════════ -->
+  <div id="cursor-glow"></div>
+
+  <!-- ═══════════════════════════════════════════
+       CANVAS (star particles)
+  ═══════════════════════════════════════════ -->
+  <canvas id="star-canvas"></canvas>
+
+  <!-- ═══════════════════════════════════════════
+       NAVBAR
+  ═══════════════════════════════════════════ -->
+  <header class="navbar" id="navbar">
+    <div class="navbar-inner">
+      <a href="#hero" class="nav-logo">
+        <span class="logo-nx">NX</span><span class="logo-2026">2026</span>
+      </a>
+      <nav class="nav-links" id="nav-links">
+        <a href="#lomba">Lomba</a>
+        <a href="#merch">Merch</a>
+        <a href="#countdown">Countdown</a>
+        <a href="#timeline">Timeline</a>
+        <a href="#hadiah">Hadiah</a>
+        <a href="#sponsor">Sponsor</a>
+        <a href="#kontak">Kontak</a>
+      </nav>
+      <a href="#lomba" class="btn-nav-cta">Daftar Sekarang</a>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════
+       HERO
+  ═══════════════════════════════════════════ -->
+  <section id="hero" class="hero-section">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      PENDAFTARAN DIBUKA
+    </div>
+    <h1 class="hero-title">
+      <span class="hero-line1">NEXUS</span>
+      <span class="hero-line2">2026</span>
+    </h1>
+    <p class="hero-subtitle">
+      Festival Teknologi &amp; Inovasi Nasional
+    </p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <i class="fa-solid fa-location-dot"></i>
+        <span>Jakarta Convention Center, Jakarta Pusat</span>
+      </div>
+      <div class="hero-meta-sep">·</div>
+      <div class="hero-meta-item">
+        <i class="fa-solid fa-calendar-days"></i>
+        <span>9 – 11 Agustus 2026</span>
+      </div>
+    </div>
+    <div class="hero-cta-group">
+      <a href="#lomba" class="btn-primary">
+        <i class="fa-solid fa-flag-checkered"></i>
+        Ikuti Lomba
+      </a>
+      <a href="#countdown" class="btn-ghost">
+        <i class="fa-solid fa-clock"></i>
+        Lihat Countdown
+      </a>
+    </div>
+
+    <!-- Floating stat cards -->
+    <div class="hero-stats">
+      <div class="stat-card float-1">
+        <div class="stat-num">12</div>
+        <div class="stat-label">Kategori Lomba</div>
+      </div>
+      <div class="stat-card float-2">
+        <div class="stat-num">500+</div>
+        <div class="stat-label">Peserta Terdaftar</div>
+      </div>
+      <div class="stat-card float-3">
+        <div class="stat-num">Rp 300 Jt</div>
+        <div class="stat-label">Total Hadiah</div>
+      </div>
+    </div>
+
+    <!-- Scroll hint -->
+    <div class="scroll-hint">
+      <span>Scroll ke bawah</span>
+      <div class="scroll-arrow"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       TENTANG EVENT
+  ═══════════════════════════════════════════ -->
+  <section id="tentang" class="section about-section">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-text reveal">
+          <div class="eyebrow">Tentang Event</div>
+          <h2 class="section-title">Panggung Terbesar <br>Generasi Inovator</h2>
+          <p class="about-desc">
+            NEXUS 2026 adalah festival teknologi dan inovasi berskala nasional yang mempertemukan pelajar, mahasiswa, dan profesional muda dari seluruh penjuru Indonesia. Selama 3 hari penuh, kami menghadirkan kompetisi bergengsi, pameran karya, workshop eksklusif, dan pertunjukan seni digital yang memukau.
+          </p>
+          <div class="about-highlights">
+            <div class="highlight-item">
+              <i class="fa-solid fa-users"></i>
+              <div>
+                <strong>5.000+</strong>
+                <span>Pengunjung</span>
+              </div>
+            </div>
+            <div class="highlight-item">
+              <i class="fa-solid fa-trophy"></i>
+              <div>
+                <strong>12</strong>
+                <span>Lomba</span>
+              </div>
+            </div>
+            <div class="highlight-item">
+              <i class="fa-solid fa-building"></i>
+              <div>
+                <strong>35+</strong>
+                <span>Sponsor</span>
+              </div>
+            </div>
+            <div class="highlight-item">
+              <i class="fa-solid fa-map-pin"></i>
+              <div>
+                <strong>34</strong>
+                <span>Provinsi</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="about-visual reveal">
+          <div class="visual-box">
+            <div class="vb-inner">
+              <div class="vb-tag">TECH</div>
+              <div class="vb-title">Innovation<br/>Festival</div>
+              <div class="vb-grid">
+                <div class="vb-cell violet">AI & ML</div>
+                <div class="vb-cell amber">Robotik</div>
+                <div class="vb-cell blue">Coding</div>
+                <div class="vb-cell pink">Desain</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       LOMBA (Pinterest-style grid)
+  ═══════════════════════════════════════════ -->
+  <section id="lomba" class="section lomba-section">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="eyebrow">Kompetisi</div>
+        <h2 class="section-title">Daftar Lomba</h2>
+        <p class="section-sub">Pilih kategori dan tunjukkan kemampuan terbaikmu di panggung nasional.</p>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div class="filter-tabs reveal">
+        <button class="filter-btn active" data-filter="all">Semua</button>
+        <button class="filter-btn" data-filter="tech">Teknologi</button>
+        <button class="filter-btn" data-filter="creative">Kreatif</button>
+        <button class="filter-btn" data-filter="science">Sains</button>
+      </div>
+
+      <!-- Pinterest Grid -->
+      <div class="lomba-grid" id="lomba-grid">
+
+        <div class="lomba-card tall reveal" data-cat="tech">
+          <div class="lc-img" style="background:linear-gradient(135deg,#7C3AED,#4F46E5)">
+            <i class="fa-solid fa-code"></i>
+          </div>
+          <div class="lc-body">
+            <div class="lc-badge tech">Teknologi</div>
+            <h3 class="lc-title">Competitive Programming</h3>
+            <p class="lc-desc">Adu kecepatan dan ketepatan algoritma. Tantang batas logikamu.</p>
+            <div class="lc-meta">
+              <span><i class="fa-solid fa-users"></i> Individu</span>
+              <span><i class="fa-solid fa-layer-group"></i> SMA/SMK · Mahasiswa</span>
+            </div>
+            <div class="lc-prize">🏆 Rp 15.000.000</div>
+            <div class="lc-actions">
+              <a href="guidebook/cp.pdf" class="btn-lc-ghost" download>
+                <i class="fa-solid fa-book-open"></i> Guidebook
+              </a>
+              <a href="#form-daftar" class="btn-lc-primary" onclick="openDaftar('Competitive Programming')">
+                Daftar
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="lomba-card reveal" data-cat="creative">
+          <div class="lc-img" style="background:linear-gradient(135deg,#EC4899,#F97316)">
+            <i class="fa-solid fa-pen-nib"></i>
+          </div>
+          <div class="lc-body">
+            <div class="lc-badge creative">Kreatif</div>
+            <h3 class="lc-title">UI/UX Design Challenge</h3>
+            <p class="lc-desc">Rancang antarmuka terbaik yang menyentuh pengguna.</p>
+            <div class="lc-meta">
+              <span><i class="fa-solid fa-users"></i> Tim (2 orang)</span>
+            </div>
+            <div class="lc-prize">🏆 Rp 20.000.000</div>
+            <div class="lc-actions">
+              <a href="guidebook/uiux.pdf" class="btn-lc-ghost" download>
+                <i class="fa-solid fa-book-open"></i> Guidebook
+              </a>
+              <a href="#form-daftar" class="btn-lc-primary" onclick="openDaftar('UI/UX Design Challenge')">
+                Daftar
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="lomba-card reveal" data-cat="tech">
+          <div class="lc-img" style="background:linear-gradient(135deg,#0EA5E9,#6366F1)">
+            <i class="fa-solid fa-robot"></i>
+          </div>
+          <div class="lc-body">
+            <div class="lc-badge tech">Teknologi</div>
+            <h3 class="lc-title">Robotika Nasional</h3>
+            <p class="lc-desc">Bangun robot dengan kecerdasan buatan untuk menyelesaikan tantangan lapangan.</p>
+            <div class="lc-meta">
+              <span><i class="fa-solid fa-users"></i> Tim (3–4 orang)</span>
+            </div>
+            <div class="lc-prize">🏆 Rp 25.000.000</div>
+            <div class="lc-actions">
+              <a href="guidebook/robot.pdf" class="btn-lc-ghost" download>
+                <i class="fa-solid fa-book-open"></i> Guidebook
+              </a>
+              <a href="#form-daftar" class="btn-lc-primary" onclick="openDaftar('Robotika Nasional')">
+                Daftar
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="lomba-card tall reveal" data-cat="science">
+          <div class="lc-img" style="background:linear-gradient(135deg,#10B981,#059669)">
+            <i class="fa-solid fa-flask"></i>
+          </div>
+          <div class="lc-body">
+            <div class="lc-badge science">Sains</div>
+            <h3 class="lc-title">Olimpiade Sains Terapan</h3>
+            <p class="lc-desc">Selesaikan soal-soal sains lintas bidang: fisika, kimia, biologi, dan matematika terapan.</p>
+            <div class="lc-meta">
+              <span><i class="fa-solid fa-users"></i> Individu</span>
+              <span><i class="fa-solid fa-layer-group"></i> SMA/SMK sederajat</span>
+            </div>
+            <div class="lc-prize">🏆 Rp 18.000.000</div>
+            <div class="lc-actions">
+              <a href="guidebook/sains.pdf" class="btn-lc-ghost" download>
+                <i class="fa-solid fa-book-open"></i> Guidebook
+              </a>
+              <a href="#form-daftar" class="btn-lc-primary" onclick="openDaftar('Olimpiade Sains Terapan')">
+                Daftar
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="lomba-card reveal" data-cat="creative">
+          <div class="lc-img" style="background:linear-gradient(135deg,#F59E0B,#EF4444)">
+            <i class="fa-solid fa-film"></i>
+          </div>
+          <div class="lc-body">
+            <div class="lc-badge creative">Kreatif</div>
+            <h3 class="lc-title">Short Film Festival</h3>
+            <p class="lc-desc">Ceritakan kisah inspiratifmu dalam 5 menit yang mengubah dunia.</p>
+            <div class="lc-meta">
+              <span><i class="fa-solid fa-users"></i> Tim (maks. 5 orang)</span>
+            </div>
+            <div class="lc-prize">🏆 Rp 12.000.000</div>
+            <div class="lc-actions">
+              <a href="guidebook/film.pdf" class="btn-lc-ghost" download>
+                <i class="fa-solid fa-book-open"></i> Guidebook
+              </a>
+              <a href="#form-daftar" class="btn-lc-primary" onclick="openDaftar('Short Film Festival')">
+                Daftar
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="lomba-card reveal" data-cat="tech">
+          <div class="lc-img" style="background:linear-gradient(135deg,#8B5CF6,#EC4899)">
+            <i class="fa-solid fa-brain"></i>
+          </div>
+          <div class="lc-body">
+            <div class="lc-badge tech">Teknologi</div>
+            <h3 class="lc-title">AI Innovation Challenge</h3>
+            <p class="lc-desc">Kembangkan solusi berbasis kecerdasan buatan untuk permasalahan nyata Indonesia.</p>
+            <div class="lc-meta">
+              <span><i class="fa-solid fa-users"></i> Tim (2–3 orang)</span>
+            </div>
+            <div class="lc-prize">🏆 Rp 30.000.000</div>
+            <div class="lc-actions">
+              <a href="guidebook/ai.pdf" class="btn-lc-ghost" download>
+                <i class="fa-solid fa-book-open"></i> Guidebook
+              </a>
+              <a href="#form-daftar" class="btn-lc-primary" onclick="openDaftar('AI Innovation Challenge')">
+                Daftar
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="lomba-card tall reveal" data-cat="creative">
+          <div class="lc-img" style="background:linear-gradient(135deg,#06B6D4,#3B82F6)">
+            <i class="fa-solid fa-gamepad"></i>
+          </div>
+          <div class="lc-body">
+            <div class="lc-badge creative">Kreatif</div>
+            <h3 class="lc-title">Game Development</h3>
+            <p class="lc-desc">Dari ide ke prototipe dalam 48 jam. Ciptakan game yang menghibur sekaligus mengedukasi.</p>
+            <div class="lc-meta">
+              <span><i class="fa-solid fa-users"></i> Tim (2–4 orang)</span>
+              <span><i class="fa-solid fa-clock"></i> 48-Hour Hackathon</span>
+            </div>
+            <div class="lc-prize">🏆 Rp 22.000.000</div>
+            <div class="lc-actions">
+              <a href="guidebook/game.pdf" class="btn-lc-ghost" download>
+                <i class="fa-solid fa-book-open"></i> Guidebook
+              </a>
+              <a href="#form-daftar" class="btn-lc-primary" onclick="openDaftar('Game Development')">
+                Daftar
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="lomba-card reveal" data-cat="science">
+          <div class="lc-img" style="background:linear-gradient(135deg,#14B8A6,#0D9488)">
+            <i class="fa-solid fa-seedling"></i>
+          </div>
+          <div class="lc-body">
+            <div class="lc-badge science">Sains</div>
+            <h3 class="lc-title">Inovasi Lingkungan</h3>
+            <p class="lc-desc">Solusi teknologi hijau untuk tantangan lingkungan masa depan.</p>
+            <div class="lc-meta">
+              <span><i class="fa-solid fa-users"></i> Tim (2–3 orang)</span>
+            </div>
+            <div class="lc-prize">🏆 Rp 16.000.000</div>
+            <div class="lc-actions">
+              <a href="guidebook/lingkungan.pdf" class="btn-lc-ghost" download>
+                <i class="fa-solid fa-book-open"></i> Guidebook
+              </a>
+              <a href="#form-daftar" class="btn-lc-primary" onclick="openDaftar('Inovasi Lingkungan')">
+                Daftar
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /lomba-grid -->
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       MERCHANDISE
+  ═══════════════════════════════════════════ -->
+  <section id="merch" class="section merch-section">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="eyebrow">Official Store</div>
+        <h2 class="section-title">Merchandise NEXUS 2026</h2>
+        <p class="section-sub">Koleksi eksklusif. Stok terbatas. Geser untuk melihat semua item.</p>
+      </div>
+    </div>
+
+    <!-- Full-bleed horizontal scroll (MSI-style) -->
+    <div class="merch-track-wrap">
+      <button class="merch-nav prev" id="merch-prev" aria-label="Sebelumnya">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <div class="merch-track" id="merch-track">
+
+        <div class="merch-card">
+          <div class="merch-img" style="background:linear-gradient(135deg,#1e1b4b,#312e81)">
+            <i class="fa-solid fa-shirt fa-3x"></i>
+            <div class="merch-badge-new">NEW</div>
+          </div>
+          <div class="merch-info">
+            <span class="merch-cat">Apparel</span>
+            <h4>Kaos Official NEXUS 2026</h4>
+            <p>100% Cotton Premium — tersedia S, M, L, XL, XXL</p>
+            <div class="merch-price">Rp 129.000</div>
+            <button class="btn-merch">Beli Sekarang</button>
+          </div>
+        </div>
+
+        <div class="merch-card">
+          <div class="merch-img" style="background:linear-gradient(135deg,#1e3a5f,#1d4ed8)">
+            <i class="fa-solid fa-hat-cowboy fa-3x"></i>
+          </div>
+          <div class="merch-info">
+            <span class="merch-cat">Apparel</span>
+            <h4>Topi Snapback NEXUS</h4>
+            <p>Adjustable — Embroidery logo premium</p>
+            <div class="merch-price">Rp 99.000</div>
+            <button class="btn-merch">Beli Sekarang</button>
+          </div>
+        </div>
+
+        <div class="merch-card">
+          <div class="merch-img" style="background:linear-gradient(135deg,#1c1917,#292524)">
+            <i class="fa-solid fa-bag-shopping fa-3x"></i>
+            <div class="merch-badge-new">LIMITED</div>
+          </div>
+          <div class="merch-info">
+            <span class="merch-cat">Aksesoris</span>
+            <h4>Tote Bag Canvas</h4>
+            <p>Canvas tebal 380 gsm — waterproof coating</p>
+            <div class="merch-price">Rp 89.000</div>
+            <button class="btn-merch">Beli Sekarang</button>
+          </div>
+        </div>
+
+        <div class="merch-card">
+          <div class="merch-img" style="background:linear-gradient(135deg,#14532d,#166534)">
+            <i class="fa-solid fa-mug-hot fa-3x"></i>
+          </div>
+          <div class="merch-info">
+            <span class="merch-cat">Lifestyle</span>
+            <h4>Tumbler Stainless 500ml</h4>
+            <p>Double wall vacuum — tetap dingin 24 jam</p>
+            <div class="merch-price">Rp 175.000</div>
+            <button class="btn-merch">Beli Sekarang</button>
+          </div>
+        </div>
+
+        <div class="merch-card">
+          <div class="merch-img" style="background:linear-gradient(135deg,#4c1d95,#6d28d9)">
+            <i class="fa-solid fa-id-card fa-3x"></i>
+            <div class="merch-badge-new">EKSKLUSIF</div>
+          </div>
+          <div class="merch-info">
+            <span class="merch-cat">Koleksi</span>
+            <h4>Lanyard &amp; ID Card Holder</h4>
+            <p>Metal card holder dengan lanyard custom woven</p>
+            <div class="merch-price">Rp 65.000</div>
+            <button class="btn-merch">Beli Sekarang</button>
+          </div>
+        </div>
+
+        <div class="merch-card">
+          <div class="merch-img" style="background:linear-gradient(135deg,#7f1d1d,#991b1b)">
+            <i class="fa-solid fa-book fa-3x"></i>
+          </div>
+          <div class="merch-info">
+            <span class="merch-cat">Stationery</span>
+            <h4>Notebook Hard Cover A5</h4>
+            <p>200 halaman dot-grid — kertas 90 gsm premium</p>
+            <div class="merch-price">Rp 85.000</div>
+            <button class="btn-merch">Beli Sekarang</button>
+          </div>
+        </div>
+
+        <div class="merch-card">
+          <div class="merch-img" style="background:linear-gradient(135deg,#0c4a6e,#0369a1)">
+            <i class="fa-solid fa-box-open fa-3x"></i>
+            <div class="merch-badge-new">BUNDLE</div>
+          </div>
+          <div class="merch-info">
+            <span class="merch-cat">Paket</span>
+            <h4>Starter Pack NEXUS</h4>
+            <p>Kaos + Topi + Notebook + Lanyard</p>
+            <div class="merch-price-old">Rp 378.000</div>
+            <div class="merch-price merch-price-sale">Rp 299.000</div>
+            <button class="btn-merch">Beli Sekarang</button>
+          </div>
+        </div>
+
+      </div><!-- /merch-track -->
+      <button class="merch-nav next" id="merch-next" aria-label="Berikutnya">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+    </div>
+    <div class="merch-dots" id="merch-dots"></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       COUNTDOWN
+  ═══════════════════════════════════════════ -->
+  <section id="countdown" class="section countdown-section">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="eyebrow">Waktu Menuju Event</div>
+        <h2 class="section-title">Hitung Mundur NEXUS 2026</h2>
+        <p class="section-sub">Event dimulai pada 9 Agustus 2026 — Grand Closing 11 Agustus 2026</p>
+      </div>
+
+      <div class="countdown-grid reveal">
+        <div class="cd-unit">
+          <div class="cd-num" id="cd-months">00</div>
+          <div class="cd-label">Bulan</div>
+        </div>
+        <div class="cd-sep">:</div>
+        <div class="cd-unit">
+          <div class="cd-num" id="cd-days">00</div>
+          <div class="cd-label">Hari</div>
+        </div>
+        <div class="cd-sep">:</div>
+        <div class="cd-unit">
+          <div class="cd-num" id="cd-hours">00</div>
+          <div class="cd-label">Jam</div>
+        </div>
+        <div class="cd-sep">:</div>
+        <div class="cd-unit">
+          <div class="cd-num" id="cd-minutes">00</div>
+          <div class="cd-label">Menit</div>
+        </div>
+        <div class="cd-sep">:</div>
+        <div class="cd-unit">
+          <div class="cd-num" id="cd-seconds">00</div>
+          <div class="cd-label">Detik</div>
+        </div>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="cd-progress-wrap reveal">
+        <div class="cd-progress-label">
+          <span>Pendaftaran Dibuka</span>
+          <span id="cd-pct">0%</span>
+          <span>Grand Closing</span>
+        </div>
+        <div class="cd-progress-bar">
+          <div class="cd-progress-fill" id="cd-fill"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       TIMELINE
+  ═══════════════════════════════════════════ -->
+  <section id="timeline" class="section timeline-section">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="eyebrow">Jadwal Kegiatan</div>
+        <h2 class="section-title">Timeline Event</h2>
+      </div>
+
+      <div class="timeline-wrap">
+
+        <div class="tl-item reveal tl-left">
+          <div class="tl-dot"></div>
+          <div class="tl-card">
+            <div class="tl-date">1 Juni 2026</div>
+            <h3 class="tl-title">🚀 Pembukaan Pendaftaran</h3>
+            <p>Portal pendaftaran resmi dibuka untuk semua kategori lomba. Daftar sekarang dan dapatkan early bird discount!</p>
+          </div>
+        </div>
+
+        <div class="tl-item reveal tl-right">
+          <div class="tl-dot"></div>
+          <div class="tl-card tl-card-active">
+            <div class="tl-badge-live">SEDANG BERJALAN</div>
+            <div class="tl-date">Juni – 20 Juli 2026</div>
+            <h3 class="tl-title">📝 Masa Pendaftaran</h3>
+            <p>Periode pendaftaran aktif. Lengkapi berkas, bayar biaya registrasi, dan konfirmasi tim kamu.</p>
+          </div>
+        </div>
+
+        <div class="tl-item reveal tl-left">
+          <div class="tl-dot"></div>
+          <div class="tl-card">
+            <div class="tl-date">25 Juli 2026</div>
+            <h3 class="tl-title">✅ Pengumuman Peserta Lolos</h3>
+            <p>Pengumuman peserta yang berhasil mendaftar dan lolos seleksi administrasi via email dan website.</p>
+          </div>
+        </div>
+
+        <div class="tl-item reveal tl-right">
+          <div class="tl-dot"></div>
+          <div class="tl-card">
+            <div class="tl-date">1 – 7 Agustus 2026</div>
+            <h3 class="tl-title">📦 Technical Meeting</h3>
+            <p>Pertemuan teknis wajib online untuk semua peserta. Penjelasan teknis, Q&A dengan juri, dan pembagian jadwal.</p>
+          </div>
+        </div>
+
+        <div class="tl-item reveal tl-left">
+          <div class="tl-dot tl-dot-main"></div>
+          <div class="tl-card tl-card-star">
+            <div class="tl-date">9 Agustus 2026</div>
+            <h3 class="tl-title">🎉 Grand Opening &amp; Hari Pertama</h3>
+            <p>Upacara pembukaan megah, keynote speaker nasional, pameran inovasi, dan babak penyisihan lomba dimulai.</p>
+          </div>
+        </div>
+
+        <div class="tl-item reveal tl-right">
+          <div class="tl-dot"></div>
+          <div class="tl-card">
+            <div class="tl-date">10 Agustus 2026</div>
+            <h3 class="tl-title">⚡ Hari Kedua — Final & Workshop</h3>
+            <p>Babak semifinal dan final berbagai kategori, workshop eksklusif dari para ahli industri, dan digital art exhibition.</p>
+          </div>
+        </div>
+
+        <div class="tl-item reveal tl-left">
+          <div class="tl-dot tl-dot-main"></div>
+          <div class="tl-card tl-card-star">
+            <div class="tl-date">11 Agustus 2026</div>
+            <h3 class="tl-title">🏆 Grand Closing &amp; Awarding Night</h3>
+            <p>Pengumuman pemenang seluruh kategori, penyerahan hadiah, penampilan artis, dan penutupan NEXUS 2026 yang meriah.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       HADIAH
+  ═══════════════════════════════════════════ -->
+  <section id="hadiah" class="section prize-section">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="eyebrow">Total Hadiah Rp 300 Juta</div>
+        <h2 class="section-title">Raih Hadiah <br>Terbaik Karirmu</h2>
+      </div>
+
+      <div class="prize-podium reveal">
+        <div class="podium-item p2">
+          <div class="podium-medal">🥈</div>
+          <div class="podium-rank">2nd Place</div>
+          <div class="podium-prize">Rp 75 Juta</div>
+          <div class="podium-sub">+ Sertifikat + Trophy + Goodies</div>
+          <div class="podium-bar p2-bar"></div>
+        </div>
+        <div class="podium-item p1">
+          <div class="podium-crown">👑</div>
+          <div class="podium-medal">🥇</div>
+          <div class="podium-rank">1st Place</div>
+          <div class="podium-prize">Rp 150 Juta</div>
+          <div class="podium-sub">+ Sertifikat + Trophy + Beasiswa + Magang</div>
+          <div class="podium-bar p1-bar"></div>
+        </div>
+        <div class="podium-item p3">
+          <div class="podium-medal">🥉</div>
+          <div class="podium-rank">3rd Place</div>
+          <div class="podium-prize">Rp 40 Juta</div>
+          <div class="podium-sub">+ Sertifikat + Trophy + Goodies</div>
+          <div class="podium-bar p3-bar"></div>
+        </div>
+      </div>
+
+      <div class="prize-extras reveal">
+        <div class="pe-card">
+          <div class="pe-icon">🌟</div>
+          <h4>Best Innovation</h4>
+          <p>Rp 15.000.000 + Feature di media nasional</p>
+        </div>
+        <div class="pe-card">
+          <div class="pe-icon">🎤</div>
+          <h4>People's Choice</h4>
+          <p>Rp 10.000.000 + Voting terbanyak penonton</p>
+        </div>
+        <div class="pe-card">
+          <div class="pe-icon">📱</div>
+          <h4>Best Presentation</h4>
+          <p>Rp 10.000.000 + Mentoring eksklusif</p>
+        </div>
+        <div class="pe-card">
+          <div class="pe-icon">🎓</div>
+          <h4>Special Achievement</h4>
+          <p>Beasiswa pendidikan senilai Rp 20.000.000</p>
+        </div>
+      </div>
+
+      <div class="prize-note reveal">
+        * Semua peserta yang lolos babak final mendapatkan sertifikat nasional bertanda tangan Menteri Pendidikan.
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       SPONSOR & SUPPORT
+  ═══════════════════════════════════════════ -->
+  <section id="sponsor" class="section sponsor-section">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="eyebrow">Didukung Oleh</div>
+        <h2 class="section-title">Sponsor &amp; Partner</h2>
+      </div>
+
+      <div class="sponsor-tier reveal">
+        <div class="sponsor-tier-label">Platinum Sponsor</div>
+        <div class="sponsor-logos platinum">
+          <div class="sponsor-logo-box"><span class="spl-text">TechCorp<br/>Indonesia</span></div>
+          <div class="sponsor-logo-box"><span class="spl-text">NusaCloud<br/>Systems</span></div>
+        </div>
+      </div>
+
+      <div class="sponsor-tier reveal">
+        <div class="sponsor-tier-label">Gold Sponsor</div>
+        <div class="sponsor-logos gold">
+          <div class="sponsor-logo-box sm"><span class="spl-text">InnovateLab</span></div>
+          <div class="sponsor-logo-box sm"><span class="spl-text">ByteVenture</span></div>
+          <div class="sponsor-logo-box sm"><span class="spl-text">DataNusa</span></div>
+          <div class="sponsor-logo-box sm"><span class="spl-text">FutureTech</span></div>
+        </div>
+      </div>
+
+      <div class="sponsor-tier reveal">
+        <div class="sponsor-tier-label">Media Partner &amp; Support</div>
+        <div class="sponsor-logos media">
+          <div class="sponsor-logo-box xs"><span class="spl-text">Kompas</span></div>
+          <div class="sponsor-logo-box xs"><span class="spl-text">CNN ID</span></div>
+          <div class="sponsor-logo-box xs"><span class="spl-text">IDN Times</span></div>
+          <div class="sponsor-logo-box xs"><span class="spl-text">Tempo</span></div>
+          <div class="sponsor-logo-box xs"><span class="spl-text">Kemenpora</span></div>
+          <div class="sponsor-logo-box xs"><span class="spl-text">Kemendikbud</span></div>
+        </div>
+      </div>
+
+      <div class="sponsor-cta reveal">
+        <p>Tertarik menjadi sponsor NEXUS 2026?</p>
+        <a href="mailto:sponsor@nexus2026.id" class="btn-primary">
+          <i class="fa-solid fa-handshake"></i>
+          Hubungi Tim Sponsorship
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       LOKASI
+  ═══════════════════════════════════════════ -->
+  <section id="lokasi" class="section lokasi-section">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="eyebrow">Venue Utama</div>
+        <h2 class="section-title">Lokasi Event</h2>
+      </div>
+
+      <div class="lokasi-grid reveal">
+        <div class="lokasi-info">
+          <div class="lokasi-name">Jakarta Convention Center</div>
+          <div class="lokasi-addr">
+            <i class="fa-solid fa-location-dot"></i>
+            Jl. Gatot Subroto, Gelora, Tanah Abang,<br/>
+            Jakarta Pusat, DKI Jakarta 10270
+          </div>
+          <div class="lokasi-facts">
+            <div class="lf-item">
+              <i class="fa-solid fa-maximize"></i>
+              <span>Luas 50.000 m²</span>
+            </div>
+            <div class="lf-item">
+              <i class="fa-solid fa-train-subway"></i>
+              <span>5 menit dari Stasiun Palmerah</span>
+            </div>
+            <div class="lf-item">
+              <i class="fa-solid fa-square-parking"></i>
+              <span>Parkir tersedia 2.000+ kendaraan</span>
+            </div>
+            <div class="lf-item">
+              <i class="fa-solid fa-wifi"></i>
+              <span>WiFi gratis seluruh area</span>
+            </div>
+          </div>
+          <a href="https://maps.google.com/?q=Jakarta+Convention+Center" target="_blank" class="btn-primary" style="margin-top:24px;display:inline-flex">
+            <i class="fa-solid fa-map"></i>
+            Buka di Google Maps
+          </a>
+        </div>
+        <div class="lokasi-map-placeholder">
+          <div class="map-mock">
+            <i class="fa-solid fa-map-location-dot fa-4x"></i>
+            <p>Jakarta Convention Center</p>
+            <span>Jakarta Pusat, Indonesia</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       FAQ
+  ═══════════════════════════════════════════ -->
+  <section id="faq" class="section faq-section">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="eyebrow">Pertanyaan Umum</div>
+        <h2 class="section-title">FAQ</h2>
+      </div>
+
+      <div class="faq-list reveal">
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            Siapa saja yang bisa mengikuti lomba?
+            <i class="fa-solid fa-plus faq-icon"></i>
+          </button>
+          <div class="faq-a">
+            <p>NEXUS 2026 terbuka untuk pelajar SMA/SMK/sederajat dan mahasiswa aktif D1–S1 di seluruh Indonesia. Beberapa kategori juga membuka peserta umum. Cek persyaratan masing-masing lomba di halaman Daftar Lomba.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            Berapa biaya pendaftaran?
+            <i class="fa-solid fa-plus faq-icon"></i>
+          </button>
+          <div class="faq-a">
+            <p>Biaya pendaftaran bervariasi per kategori, mulai dari Rp 50.000 – Rp 150.000 per tim/peserta. Daftar sebelum 30 Juni 2026 untuk mendapatkan harga early bird (diskon 30%).</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            Apakah ada fasilitas akomodasi untuk peserta luar daerah?
+            <i class="fa-solid fa-plus faq-icon"></i>
+          </button>
+          <div class="faq-a">
+            <p>Kami menyediakan daftar hotel rekanan dengan harga spesial untuk peserta NEXUS 2026. Peserta dari luar Jakarta juga dapat mengajukan subsidi transportasi melalui formulir khusus (terbatas untuk 100 peserta pertama).</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            Bagaimana cara mendapatkan guidebook lomba?
+            <i class="fa-solid fa-plus faq-icon"></i>
+          </button>
+          <div class="faq-a">
+            <p>Guidebook tersedia gratis untuk diunduh melalui tombol "Guidebook" di setiap kartu lomba. Guidebook berisi peraturan lengkap, kriteria penilaian, dan jadwal teknis.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)">
+            Apakah lomba dilakukan online atau onsite?
+            <i class="fa-solid fa-plus faq-icon"></i>
+          </button>
+          <div class="faq-a">
+            <p>Penyisihan dilakukan secara online (daring). Babak semifinal dan final dilaksanakan secara onsite di Jakarta Convention Center pada 9–11 Agustus 2026.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       KONTAK
+  ═══════════════════════════════════════════ -->
+  <section id="kontak" class="section kontak-section">
+    <div class="container">
+      <div class="section-header reveal">
+        <div class="eyebrow">Butuh Bantuan?</div>
+        <h2 class="section-title">Hubungi Kami</h2>
+      </div>
+
+      <div class="kontak-grid">
+        <div class="kontak-info reveal">
+          <div class="ki-item">
+            <div class="ki-icon"><i class="fa-solid fa-envelope"></i></div>
+            <div>
+              <div class="ki-label">Email Umum</div>
+              <a href="mailto:halo@nexus2026.id">halo@nexus2026.id</a>
+            </div>
+          </div>
+          <div class="ki-item">
+            <div class="ki-icon"><i class="fa-brands fa-whatsapp"></i></div>
+            <div>
+              <div class="ki-label">WhatsApp (08.00 – 20.00)</div>
+              <a href="https://wa.me/6281234567890" target="_blank">+62 812-3456-7890</a>
+            </div>
+          </div>
+          <div class="ki-item">
+            <div class="ki-icon"><i class="fa-brands fa-instagram"></i></div>
+            <div>
+              <div class="ki-label">Instagram</div>
+              <a href="https://instagram.com/nexus2026.id" target="_blank">@nexus2026.id</a>
+            </div>
+          </div>
+          <div class="ki-item">
+            <div class="ki-icon"><i class="fa-brands fa-discord"></i></div>
+            <div>
+              <div class="ki-label">Discord Community</div>
+              <a href="#" target="_blank">discord.gg/nexus2026</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact Form -->
+        <div class="kontak-form reveal">
+          <h3 class="form-title">Kirim Pesan</h3>
+          <div class="form-group">
+            <label>Nama Lengkap</label>
+            <input type="text" class="form-input" placeholder="Nama kamu..." id="form-name" />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" class="form-input" placeholder="email@kamu.com" id="form-email" />
+          </div>
+          <div class="form-group">
+            <label>Kategori</label>
+            <select class="form-input" id="form-cat">
+              <option value="">Pilih topik...</option>
+              <option>Informasi Lomba</option>
+              <option>Pendaftaran</option>
+              <option>Merchandise</option>
+              <option>Kerjasama / Sponsor</option>
+              <option>Teknis</option>
+              <option>Lainnya</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Pesan</label>
+            <textarea class="form-input" rows="4" placeholder="Tulis pesan kamu di sini..." id="form-msg"></textarea>
+          </div>
+          <button class="btn-primary w-full" onclick="submitForm()">
+            <i class="fa-solid fa-paper-plane"></i>
+            Kirim Pesan
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       MODAL PENDAFTARAN
+  ═══════════════════════════════════════════ -->
+  <div class="modal-overlay" id="modal-overlay" onclick="closeDaftar()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeDaftar()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="modal-header">
+        <div class="eyebrow">Form Pendaftaran</div>
+        <h3 id="modal-title">Competitive Programming</h3>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Nama Ketua Tim / Peserta</label>
+          <input type="text" class="form-input" placeholder="Nama lengkap..." />
+        </div>
+        <div class="form-group">
+          <label>Institusi / Sekolah / Universitas</label>
+          <input type="text" class="form-input" placeholder="Nama institusi..." />
+        </div>
+        <div class="form-group">
+          <label>Email Aktif</label>
+          <input type="email" class="form-input" placeholder="email@kamu.com" />
+        </div>
+        <div class="form-group">
+          <label>Nomor WhatsApp</label>
+          <input type="tel" class="form-input" placeholder="+62 ..." />
+        </div>
+        <div class="form-group">
+          <label>Jumlah Anggota Tim</label>
+          <select class="form-input">
+            <option>1 (Individu)</option>
+            <option>2 orang</option>
+            <option>3 orang</option>
+            <option>4 orang</option>
+            <option>5 orang</option>
+          </select>
+        </div>
+        <button class="btn-primary w-full" onclick="submitDaftar()">
+          <i class="fa-solid fa-check"></i>
+          Konfirmasi Pendaftaran
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       TOAST NOTIFICATION
+  ═══════════════════════════════════════════ -->
+  <div class="toast" id="toast">
+    <i class="fa-solid fa-circle-check"></i>
+    <span id="toast-msg">Berhasil!</span>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════════════ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="nav-logo" style="font-size:28px;margin-bottom:12px">
+            <span class="logo-nx">NX</span><span class="logo-2026">2026</span>
+          </div>
+          <p>Festival Teknologi &amp; Inovasi Nasional<br/>Jakarta, 9–11 Agustus 2026</p>
+          <div class="footer-socials">
+            <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+            <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+            <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+            <a href="#" aria-label="Discord"><i class="fa-brands fa-discord"></i></a>
+            <a href="#" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Lomba</div>
+          <ul>
+            <li><a href="#lomba">Competitive Programming</a></li>
+            <li><a href="#lomba">UI/UX Design</a></li>
+            <li><a href="#lomba">Robotika Nasional</a></li>
+            <li><a href="#lomba">AI Innovation</a></li>
+            <li><a href="#lomba">Lihat Semua</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Info</div>
+          <ul>
+            <li><a href="#tentang">Tentang Event</a></li>
+            <li><a href="#timeline">Timeline</a></li>
+            <li><a href="#hadiah">Hadiah</a></li>
+            <li><a href="#sponsor">Sponsor</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <div class="footer-col-title">Kontak</div>
+          <ul>
+            <li><a href="mailto:halo@nexus2026.id">halo@nexus2026.id</a></li>
+            <li><a href="mailto:sponsor@nexus2026.id">sponsor@nexus2026.id</a></li>
+            <li><a href="tel:+6281234567890">+62 812-3456-7890</a></li>
+            <li><a href="#">Kebijakan Privasi</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 NEXUS — Festival Teknologi &amp; Inovasi Nasional. All rights reserved.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Back to top -->
+  <button class="back-top" id="back-top" aria-label="Kembali ke atas" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <i class="fa-solid fa-chevron-up"></i>
+  </button>
+
+  <script src="script.js"></script>
+</body>
+</html>  
+    </body>
+    <script>
+/* ═══════════════════════════════════════════════════════════════
+   NEXUS 2026 — SCRIPT.JS
+   Modules: Canvas, Cursor, Navbar, Reveal, Countdown,
+            MerchSlider, LombaFilter, FAQ, Modal, Forms, Toast
+═══════════════════════════════════════════════════════════════ */
+
+'use strict';
+
+/* ─────────────────────────────────────────────────────────────
+   1. STAR CANVAS (Interactive Particle System)
+   Stars react to mouse movement — pulled toward cursor
+───────────────────────────────────────────────────────────── */
+(function initCanvas() {
+  const canvas = document.getElementById('star-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let W, H, stars = [], mouse = { x: -9999, y: -9999 };
+  const STAR_COUNT = 140;
+  const PULL_RADIUS = 160;
+  const PULL_STRENGTH = 0.018;
+  const RETURN_STRENGTH = 0.04;
+
+  class Star {
+    constructor() { this.reset(true); }
+
+    reset(initial = false) {
+      this.ox = Math.random() * W;         // origin x
+      this.oy = Math.random() * H;         // origin y
+      this.x  = initial ? this.ox : Math.random() * W;
+      this.y  = initial ? this.oy : Math.random() * H;
+      this.r  = Math.random() * 1.4 + 0.3;
+      this.speed = Math.random() * 0.15 + 0.03;
+      this.angle = Math.random() * Math.PI * 2;
+      this.drift = (Math.random() - 0.5) * 0.004;
+      this.alpha = Math.random() * 0.5 + 0.15;
+      this.twinkle = Math.random() * 0.003 + 0.001;
+      this.twinkleDir = 1;
+    }
+
+    update() {
+      /* Natural drift */
+      this.angle += this.drift;
+      this.ox += Math.cos(this.angle) * this.speed * 0.3;
+      this.oy += Math.sin(this.angle) * this.speed * 0.3;
+
+      /* Keep origin in bounds */
+      if (this.ox < 0) this.ox = W;
+      if (this.ox > W) this.ox = 0;
+      if (this.oy < 0) this.oy = H;
+      if (this.oy > H) this.oy = 0;
+
+      /* Mouse pull */
+      const dx = mouse.x - this.x;
+      const dy = mouse.y - this.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+
+      if (dist < PULL_RADIUS) {
+        const force = (PULL_RADIUS - dist) / PULL_RADIUS;
+        this.x += dx * PULL_STRENGTH * force;
+        this.y += dy * PULL_STRENGTH * force;
+      } else {
+        /* Return to origin */
+        this.x += (this.ox - this.x) * RETURN_STRENGTH;
+        this.y += (this.oy - this.y) * RETURN_STRENGTH;
+      }
+
+      /* Twinkle */
+      this.alpha += this.twinkle * this.twinkleDir;
+      if (this.alpha > 0.75 || this.alpha < 0.08) this.twinkleDir *= -1;
+    }
+
+    draw() {
+      const dx = mouse.x - this.x;
+      const dy = mouse.y - this.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const near = dist < PULL_RADIUS;
+
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r * (near ? 1.6 : 1), 0, Math.PI * 2);
+
+      if (near) {
+        const t = 1 - dist / PULL_RADIUS;
+        /* Violet-to-amber gradient based on mouse proximity */
+        const r = Math.round(124 + t * (245 - 124));
+        const g = Math.round(58  + t * (158 - 58));
+        const b = Math.round(237 + t * (11  - 237));
+        ctx.fillStyle = `rgba(${r},${g},${b},${this.alpha + t * 0.4})`;
+      } else {
+        ctx.fillStyle = `rgba(203,213,225,${this.alpha})`;
+      }
+
+      ctx.fill();
+    }
+  }
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    if (!stars.length) {
+      for (let i = 0; i < STAR_COUNT; i++) stars.push(new Star());
+    }
+  }
+
+  function drawConnections() {
+    const MAX_DIST = 90;
+    for (let i = 0; i < stars.length; i++) {
+      for (let j = i + 1; j < stars.length; j++) {
+        const dx = stars[i].x - stars[j].x;
+        const dy = stars[i].y - stars[j].y;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d < MAX_DIST) {
+          ctx.beginPath();
+          ctx.moveTo(stars[i].x, stars[i].y);
+          ctx.lineTo(stars[j].x, stars[j].y);
+          ctx.strokeStyle = `rgba(124,58,237,${(1 - d / MAX_DIST) * 0.18})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+    drawConnections();
+    stars.forEach(s => { s.update(); s.draw(); });
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('mousemove', e => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+  });
+  window.addEventListener('touchmove', e => {
+    mouse.x = e.touches[0].clientX;
+    mouse.y = e.touches[0].clientY;
+  }, { passive: true });
+
+  resize();
+  loop();
+})();
+
+
+/* ─────────────────────────────────────────────────────────────
+   2. CURSOR GLOW
+───────────────────────────────────────────────────────────── */
+(function initCursor() {
+  const glow = document.getElementById('cursor-glow');
+  if (!glow) return;
+  let mx = 0, my = 0, cx = 0, cy = 0;
+
+  window.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+  function animGlow() {
+    cx += (mx - cx) * 0.08;
+    cy += (my - cy) * 0.08;
+    glow.style.left = cx + 'px';
+    glow.style.top  = cy + 'px';
+    requestAnimationFrame(animGlow);
+  }
+  animGlow();
+})();
+
+
+/* ─────────────────────────────────────────────────────────────
+   3. NAVBAR — scroll hide/show + active link
+───────────────────────────────────────────────────────────── */
+(function initNavbar() {
+  const nav = document.getElementById('navbar');
+  const hamburger = document.getElementById('hamburger');
+  const navLinks  = document.getElementById('nav-links');
+  const links = document.querySelectorAll('.nav-links a');
+  let lastY = 0;
+
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    nav.classList.toggle('scrolled', y > 20);
+    nav.classList.toggle('hide', y > 120 && y > lastY);
+    lastY = y;
+  });
+
+  hamburger && hamburger.addEventListener('click', () => {
+    navLinks.classList.toggle('open');
+  });
+
+  /* Active section highlight */
+  const sections = document.querySelectorAll('section[id]');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const id = e.target.id;
+        links.forEach(l => {
+          l.classList.toggle('active', l.getAttribute('href') === '#' + id);
+        });
+      }
+    });
+  }, { threshold: 0.35 });
+  sections.forEach(s => obs.observe(s));
+
+  /* Close mobile menu on link click */
+  links.forEach(l => l.addEventListener('click', () => {
+    navLinks.classList.remove('open');
+  }));
+})();
+
+
+/* ─────────────────────────────────────────────────────────────
+   4. SCROLL REVEAL
+───────────────────────────────────────────────────────────── */
+(function initReveal() {
+  const els = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        /* Stagger siblings */
+        const siblings = e.target.parentElement.querySelectorAll('.reveal');
+        let delay = 0;
+        siblings.forEach((s, idx) => {
+          if (s === e.target) delay = idx * 60;
+        });
+        setTimeout(() => e.target.classList.add('visible'), Math.min(delay, 320));
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  els.forEach(el => obs.observe(el));
+})();
+
+
+/* ─────────────────────────────────────────────────────────────
+   5. COUNTDOWN (to 11 Aug 2026 23:59:59)
+───────────────────────────────────────────────────────────── */
+(function initCountdown() {
+  const TARGET = new Date('2026-08-11T23:59:59+07:00').getTime();
+  const START  = new Date('2026-06-01T00:00:00+07:00').getTime();
+
+  const elM  = document.getElementById('cd-months');
+  const elD  = document.getElementById('cd-days');
+  const elH  = document.getElementById('cd-hours');
+  const elMi = document.getElementById('cd-minutes');
+  const elS  = document.getElementById('cd-seconds');
+  const elFill = document.getElementById('cd-fill');
+  const elPct  = document.getElementById('cd-pct');
+
+  function pad(n) { return String(Math.max(0, n)).padStart(2, '0'); }
+
+  function flip(el, val) {
+    if (el.textContent === val) return;
+    el.classList.remove('flip');
+    void el.offsetWidth; /* reflow */
+    el.classList.add('flip');
+    el.textContent = val;
+  }
+
+  function tick() {
+    const now   = Date.now();
+    const diff  = TARGET - now;
+    if (diff <= 0) {
+      elM.textContent = elD.textContent = elH.textContent = elMi.textContent = elS.textContent = '00';
+      if (elFill) { elFill.style.width = '100%'; elPct.textContent = '100%'; }
+      return;
+    }
+
+    const totalSec = Math.floor(diff / 1000);
+    const months   = Math.floor(totalSec / 2628000);
+    const remAfterM = totalSec - months * 2628000;
+    const days     = Math.floor(remAfterM / 86400);
+    const hours    = Math.floor((remAfterM % 86400) / 3600);
+    const mins     = Math.floor((remAfterM % 3600) / 60);
+    const secs     = remAfterM % 60;
+
+    flip(elM,  pad(months));
+    flip(elD,  pad(days));
+    flip(elH,  pad(hours));
+    flip(elMi, pad(mins));
+    flip(elS,  pad(secs));
+
+    /* Progress bar */
+    if (elFill && elPct) {
+      const total   = TARGET - START;
+      const elapsed = now - START;
+      const pct     = Math.min(100, Math.max(0, (elapsed / total) * 100));
+      elFill.style.width = pct.toFixed(1) + '%';
+      elPct.textContent  = pct.toFixed(1) + '%';
+    }
+  }
+
+  tick();
+  setInterval(tick, 1000);
+})();
+
+
+/* ─────────────────────────────────────────────────────────────
+   6. MERCHANDISE SLIDER (MSI-style drag + button + dots)
+───────────────────────────────────────────────────────────── */
+(function initMerch() {
+  const track = document.getElementById('merch-track');
+  const prev  = document.getElementById('merch-prev');
+  const next  = document.getElementById('merch-next');
+  const dotsWrap = document.getElementById('merch-dots');
+  if (!track) return;
+
+  const cards = track.querySelectorAll('.merch-card');
+  const cardW = () => cards[0] ? cards[0].offsetWidth + 20 : 320;
+
+  /* Build dots */
+  cards.forEach((_, i) => {
+    const d = document.createElement('button');
+    d.className = 'merch-dot' + (i === 0 ? ' active' : '');
+    d.setAttribute('aria-label', `Slide ${i + 1}`);
+    d.addEventListener('click', () => scrollTo(i));
+    dotsWrap.appendChild(d);
+  });
+  const dots = dotsWrap.querySelectorAll('.merch-dot');
+
+  function updateDots() {
+    const idx = Math.round(track.scrollLeft / cardW());
+    dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+  }
+
+  function scrollTo(idx) {
+    track.scrollTo({ left: cardW() * idx, behavior: 'smooth' });
+  }
+
+  prev && prev.addEventListener('click', () => {
+    track.scrollBy({ left: -cardW() * 2, behavior: 'smooth' });
+  });
+  next && next.addEventListener('click', () => {
+    track.scrollBy({ left:  cardW() * 2, behavior: 'smooth' });
+  });
+
+  track.addEventListener('scroll', updateDots);
+
+  /* Drag to scroll */
+  let isDown = false, startX = 0, scrollL = 0;
+  track.addEventListener('mousedown', e => {
+    isDown = true;
+    track.classList.add('dragging');
+    startX = e.pageX - track.offsetLeft;
+    scrollL = track.scrollLeft;
+  });
+  window.addEventListener('mouseup', () => {
+    isDown = false;
+    track.classList.remove('dragging');
+  });
+  track.addEventListener('mousemove', e => {
+    if (!isDown) return;
+    e.preventDefault();
+    const x = e.pageX - track.offsetLeft;
+    track.scrollLeft = scrollL - (x - startX) * 1.5;
+  });
+})();
+
+
+/* ─────────────────────────────────────────────────────────────
+   7. LOMBA FILTER
+───────────────────────────────────────────────────────────── */
+(function initFilter() {
+  const btns  = document.querySelectorAll('.filter-btn');
+  const cards = document.querySelectorAll('.lomba-card');
+
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const filter = btn.dataset.filter;
+      btns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      cards.forEach(card => {
+        const match = filter === 'all' || card.dataset.cat === filter;
+        card.classList.toggle('hidden', !match);
+        if (match) {
+          card.style.animation = 'none';
+          void card.offsetWidth;
+          card.style.animation = 'fadeUp .4s ease both';
+        }
+      });
+    });
+  });
+})();
+
+
+/* ─────────────────────────────────────────────────────────────
+   8. FAQ ACCORDION
+───────────────────────────────────────────────────────────── */
+window.toggleFaq = function(btn) {
+  const answer = btn.nextElementSibling;
+  const isOpen = btn.classList.contains('open');
+
+  /* Close all */
+  document.querySelectorAll('.faq-q.open').forEach(q => {
+    q.classList.remove('open');
+    q.nextElementSibling.classList.remove('open');
+  });
+
+  if (!isOpen) {
+    btn.classList.add('open');
+    answer.classList.add('open');
+  }
+};
+
+
+/* ─────────────────────────────────────────────────────────────
+   9. MODAL PENDAFTARAN
+───────────────────────────────────────────────────────────── */
+window.openDaftar = function(lombaName) {
+  const overlay = document.getElementById('modal-overlay');
+  const title   = document.getElementById('modal-title');
+  if (!overlay) return;
+  title.textContent = lombaName;
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+};
+
+window.closeDaftar = function() {
+  const overlay = document.getElementById('modal-overlay');
+  if (!overlay) return;
+  overlay.classList.remove('open');
+  document.body.style.overflow = '';
+};
+
+window.submitDaftar = function() {
+  closeDaftar();
+  showToast('Pendaftaran berhasil terkirim! Cek emailmu. 🎉');
+};
+
+
+/* ─────────────────────────────────────────────────────────────
+   10. CONTACT FORM
+───────────────────────────────────────────────────────────── */
+window.submitForm = function() {
+  const name  = document.getElementById('form-name');
+  const email = document.getElementById('form-email');
+  const msg   = document.getElementById('form-msg');
+
+  if (!name.value.trim() || !email.value.trim() || !msg.value.trim()) {
+    showToast('Mohon lengkapi semua field terlebih dahulu.', 'warn');
+    return;
+  }
+
+  showToast('Pesanmu sudah terkirim! Kami akan balas segera. ✉️');
+  name.value = '';
+  email.value = '';
+  msg.value = '';
+  document.getElementById('form-cat').selectedIndex = 0;
+};
+
+
+/* ─────────────────────────────────────────────────────────────
+   11. TOAST NOTIFICATION
+───────────────────────────────────────────────────────────── */
+function showToast(msg, type = 'success') {
+  const toast = document.getElementById('toast');
+  const toastMsg = document.getElementById('toast-msg');
+  const icon = toast.querySelector('i');
+  if (!toast) return;
+
+  toastMsg.textContent = msg;
+  icon.className = type === 'warn'
+    ? 'fa-solid fa-triangle-exclamation'
+    : 'fa-solid fa-circle-check';
+  toast.style.borderColor = type === 'warn' ? '#F59E0B' : '#10B981';
+  icon.style.color = type === 'warn' ? '#F59E0B' : '#10B981';
+
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+
+/* ─────────────────────────────────────────────────────────────
+   12. BACK TO TOP BUTTON
+───────────────────────────────────────────────────────────── */
+(function initBackTop() {
+  const btn = document.getElementById('back-top');
+  if (!btn) return;
+  window.addEventListener('scroll', () => {
+    btn.classList.toggle('show', window.scrollY > 400);
+  });
+})();
+
+
+/* ─────────────────────────────────────────────────────────────
+   13. CLOSE MODAL ON ESC
+───────────────────────────────────────────────────────────── */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeDaftar();
+});
+
+
+/* ─────────────────────────────────────────────────────────────
+   14. SMOOTH ANCHOR OFFSET (compensate for fixed nav)
+───────────────────────────────────────────────────────────── */
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function(e) {
+    const id = this.getAttribute('href');
+    if (id === '#' || id === '#form-daftar') return;
+    const target = document.querySelector(id);
+    if (!target) return;
+    e.preventDefault();
+    const navH = 68;
+    const top = target.getBoundingClientRect().top + window.scrollY - navH;
+    window.scrollTo({ top, behavior: 'smooth' });
+  });
+});
+
+
+/* ─────────────────────────────────────────────────────────────
+   15. MERCH BUTTONS — placeholder interaction
+───────────────────────────────────────────────────────────── */
+document.querySelectorAll('.btn-merch').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const name = this.closest('.merch-card').querySelector('h4').textContent;
+    showToast(`"${name}" ditambahkan ke keranjang! 🛒`);
+  });
+});
+
+
+/* ─────────────────────────────────────────────────────────────
+   16. COUNTDOWN CSS FLIP ANIMATION (inject style)
+───────────────────────────────────────────────────────────── */
+const flipStyle = document.createElement('style');
+flipStyle.textContent = `
+  @keyframes cdFlip {
+    0% { transform: translateY(-8px); opacity: 0.3; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  .cd-num.flip { animation: cdFlip .25s ease; }
+`;
+document.head.appendChild(flipStyle);
+
+
+/* ─────────────────────────────────────────────────────────────
+   17. HERO PARALLAX
+───────────────────────────────────────────────────────────── */
+(function initParallax() {
+  const hero = document.querySelector('.hero-section');
+  if (!hero) return;
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    if (y < window.innerHeight) {
+      hero.style.transform = `translateY(${y * 0.25}px)`;
+    }
+  }, { passive: true });
+})();
+
+
+/* ─────────────────────────────────────────────────────────────
+   18. ANIMATED NUMBER COUNTER (about section)
+───────────────────────────────────────────────────────────── */
+(function initCounter() {
+  const items = document.querySelectorAll('.highlight-item strong');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      const raw = el.textContent.trim();
+      const num = parseFloat(raw.replace(/[^0-9.]/g, ''));
+      const suffix = raw.replace(/[0-9.]/g, '');
+      if (!isNaN(num) && num > 0) {
+        let cur = 0;
+        const step = num / 60;
+        const interval = setInterval(() => {
+          cur = Math.min(cur + step, num);
+          el.textContent = (Number.isInteger(num) ? Math.round(cur) : cur.toFixed(1)) + suffix;
+          if (cur >= num) clearInterval(interval);
+        }, 16);
+      }
+      obs.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+  items.forEach(el => obs.observe(el));
+})();
+
+
+/* ─────────────────────────────────────────────────────────────
+   19. PRIZE PODIUM ANIMATION (bar grow on scroll)
+───────────────────────────────────────────────────────────── */
+(function initPodium() {
+  const bars = document.querySelectorAll('.podium-bar');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.height = e.target.classList.contains('p1-bar') ? '10px' : '6px';
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  bars.forEach(b => { b.style.height = '0'; b.style.transition = 'height .8s ease'; obs.observe(b); });
+})();
+
+
+console.log(`
+███╗   ██╗███████╗██╗  ██╗██╗   ██╗███████╗
+████╗  ██║██╔════╝╚██╗██╔╝██║   ██║██╔════╝
+██╔██╗ ██║█████╗   ╚███╔╝ ██║   ██║███████╗
+██║╚██╗██║██╔══╝   ██╔██╗ ██║   ██║╚════██║
+██║ ╚████║███████╗██╔╝ ██╗╚██████╔╝███████║
+╚═╝  ╚═══╝╚══════╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝
+2026 — Festival Teknologi & Inovasi Nasional
+Jakarta, 9–11 Agustus 2026
+`);
+    </script>
+</html>
